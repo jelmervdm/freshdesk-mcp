@@ -18,6 +18,11 @@ from freshdesk_mcp.tools import (
 
 logger = logging.getLogger(__name__)
 
+# httpx/httpcore log every request URL at INFO. Those URLs include signed
+# attachment links and inline-image tokens, so keep them out of stderr.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+
 mcp = FastMCP("freshdesk")
 
 # Register all domain-specific modules, resources, and prompts

@@ -1,4 +1,32 @@
+import os
+import subprocess
+import sys
 from unittest.mock import patch
+
+
+def test_httpx_request_urls_not_logged():
+    """Importing the server must raise httpx/httpcore to WARNING, so request URLs
+    (signed attachment links, inline-image tokens) never reach stderr.
+
+    Runs in a fresh interpreter: in-process, another test may already have
+    imported the server, which would hide a regression.
+    """
+    code = (
+        "import logging\n"
+        "import freshdesk_mcp.server\n"
+        "logging.basicConfig(level=logging.INFO)  # what main() does\n"
+        "for name in ('httpx', 'httpcore'):\n"
+        "    lg = logging.getLogger(name)\n"
+        "    assert lg.getEffectiveLevel() >= logging.WARNING, (name, lg.getEffectiveLevel())\n"
+        "    assert not lg.isEnabledFor(logging.INFO), name\n"
+        "print('ok')\n"
+    )
+    env = {**os.environ, "FRESHDESK_DOMAIN": "testcompany", "FRESHDESK_API_KEY": "testkey"}
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, env=env, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "ok"
 
 
 def test_mcp_server_loads():
