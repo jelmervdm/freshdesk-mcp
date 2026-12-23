@@ -4,6 +4,8 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![TDQS Score](https://img.shields.io/badge/TDQS-5.00%2F5.00%20(Tier%20A%2B)-success.svg)](https://github.com/glama-ai/tool-definition-quality-score)
+[![TQI Score](https://img.shields.io/badge/TQI-86%2F100%20(Grade%20B)-yellowgreen.svg)](https://github.com/jelmervdm/freshdesk-mcp/actions/workflows/mcp-quality.yml)
+[![MCP Quality & Conformance](https://github.com/jelmervdm/freshdesk-mcp/actions/workflows/mcp-quality.yml/badge.svg)](https://github.com/jelmervdm/freshdesk-mcp/actions/workflows/mcp-quality.yml)
 
 An MCP (Model Context Protocol) server that exposes Freshdesk helpdesk operations as tools. This allows MCP-compatible AI assistants and clients (e.g. Claude Desktop, VS Code, Cursor) to list, search, create, and manage tickets, contacts, agents, and groups directly.
 
@@ -12,13 +14,19 @@ An MCP (Model Context Protocol) server that exposes Freshdesk helpdesk operation
 
 ---
 
-## 🏆 Tool Definition Quality Score (TDQS)
+## 🏆 Quality, Conformance & Benchmarking
 
-This server is audited against the **[Tool Definition Quality Score (TDQS)](https://github.com/glama-ai/tool-definition-quality-score)** framework to guarantee optimal function calling, type safety, and runtime safety for LLMs:
-- **Score:** `5.00 / 5.00` (**Tier A+**)
-- **Behavioral Annotations (`ToolAnnotations`):** 100% of tools specify `readOnlyHint`, `destructiveHint`, and `idempotentHint` metadata.
-- **Parameter Descriptions:** 100% of tool parameters use explicit Pydantic `Annotated[T, Field(description=...)]` metadata.
-- **Operational Guidelines:** Standardized docstrings detailing explicit "Use when..." context across all 36 tools.
+Every push and pull request runs automated MCP quality, schema, wire-protocol, and routing checks via [`.github/workflows/mcp-quality.yml`](.github/workflows/mcp-quality.yml):
+
+| Check | Tool / Suite | Result / Gate |
+| :--- | :--- | :--- |
+| **TDQS Baseline** | [`scripts/check_tdqs.py`](scripts/check_tdqs.py) | `5.00 / 5.00` (**Tier A+**, 36/36 domain tools) |
+| **Tool Quality Index (TQI)** | `mcp-benchmark` (CI gate `≥ 80`) | **`86 / 100` (Grade B)** · Strictness `81%` · Density `94%` · Efficiency `84%` · `8,233` tok (`215` avg/tool) |
+| **Wire Conformance & Schema Hygiene** | [`tests/test_mcp_quality.py`](tests/test_mcp_quality.py) | Real `mcp` 2.x JSON-RPC `initialize` / `tools/list` / `resources/list` / `prompts/list` / `tools/call` round-trips, zero leaked internal params, 100% param descriptions, token budget ceiling |
+| **Semantic Router Eval** | [`tests/test_router_eval.py`](tests/test_router_eval.py) | FastEmbed golden query suite (**Recall@5 ≥ 90%**) |
+
+<details>
+<summary>TDQS Baseline Scorecard (36 domain tools)</summary>
 
 ```text
 ---------------- SCORECARD METRICS ----------------
@@ -30,6 +38,8 @@ Overall TDQS Score           : 5.00 / 5.00
 TDQS Quality Tier            : Tier A+
 ========================================================
 ```
+
+</details>
 
 ---
 
