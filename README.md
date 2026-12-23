@@ -7,6 +7,9 @@
 
 An MCP (Model Context Protocol) server that exposes Freshdesk helpdesk operations as tools. This allows MCP-compatible AI assistants and clients (e.g. Claude Desktop, VS Code, Cursor) to list, search, create, and manage tickets, contacts, agents, and groups directly.
 
+> [!NOTE]
+> **Maintenance Status & Looking for Co-Maintainers:** I no longer have access to a Freshdesk instance, as this was something I used in my prior job. I'm happy to continue monitoring the repository, reviewing, and incorporating community pull requests — however, if you actively use Freshdesk and are interested in helping maintain or taking over this project, please open an issue and I'd be happy to add additional maintainers!
+
 ---
 
 ## 🏆 Tool Definition Quality Score (TDQS)
