@@ -15,14 +15,14 @@ This server is audited against the **[Tool Definition Quality Score (TDQS)](http
 - **Score:** `5.00 / 5.00` (**Tier A+**)
 - **Behavioral Annotations (`ToolAnnotations`):** 100% of tools specify `readOnlyHint`, `destructiveHint`, and `idempotentHint` metadata.
 - **Parameter Descriptions:** 100% of tool parameters use explicit Pydantic `Annotated[T, Field(description=...)]` metadata.
-- **Operational Guidelines:** Standardized docstrings detailing explicit "Use when..." context across all 34 tools.
+- **Operational Guidelines:** Standardized docstrings detailing explicit "Use when..." context across all 36 tools.
 
 ```text
 ---------------- SCORECARD METRICS ----------------
-Tools Evaluated              : 34
-Behavioral Annotations      : 34 / 34 (100.0%)
-100% Parameter Descriptions : 34 / 34 (100.0%)
-Usage Guidelines (Docstrings): 34 / 34 (100.0%)
+Tools Evaluated              : 36
+Behavioral Annotations      : 36 / 36 (100.0%)
+100% Parameter Descriptions : 36 / 36 (100.0%)
+Usage Guidelines (Docstrings): 36 / 36 (100.0%)
 Overall TDQS Score           : 5.00 / 5.00
 TDQS Quality Tier            : Tier A+
 ========================================================
@@ -32,7 +32,7 @@ TDQS Quality Tier            : Tier A+
 
 ## Features
 
-- **Ticket Management**: Create, list, search, view, update, delete, restore tickets, add replies, add private notes, and inspect ticket fields metadata.
+- **Ticket Management**: Create, list, search, view, update, delete, restore tickets, add replies, add private notes, view file attachments (`get_ticket_attachment`) and pasted inline images (`get_ticket_inline_images`), and inspect ticket fields metadata.
 - **Company Management**: Create, list, search, view, update, and delete customer companies.
 - **Contact Management**: Create, list, search, view, update, and delete customer contacts.
 - **Time Tracking**: List, log, update, and delete billable/non-billable time entries on tickets.

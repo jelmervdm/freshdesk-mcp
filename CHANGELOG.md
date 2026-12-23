@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- **Ticket Attachments & Inline Image Tools** (thanks to `@hashik-rl`, #18):
+  - Added `get_ticket_attachment` to fetch and view image attachments or read text/JSON attachments across ticket descriptions and paginated conversations, with 5 MB size limits, SVG rejection, and fresh signed URL retrieval.
+  - Added `get_ticket_inline_images` to list and view inline `<img>` screenshots pasted into ticket descriptions or replies, with quoted-duplicate deduplication, 5 MB streaming download caps, and domain-scoped credential handling.
+- **Discord PR & Issue Alerting**: Added `.github/workflows/pr-issue-alerts.yml` to send Discord webhook notifications whenever non-Dependabot pull requests or issues are opened, reopened, or marked ready for review.
+
+### Security
+- **Quiet `httpx`/`httpcore` Logging** (thanks to `@hashik-rl`, #18): Raised `httpx` and `httpcore` log levels to `WARNING` in `freshdesk_mcp.server` so request URLs containing signed S3 attachment links or inline-image tokens are never written to `stderr`.
+
+### Changed
+- Raised minimum `mcp[cli]` dependency floor to `>=1.10.0,<2.0.0` (required for `structured_output=False` on image-returning tools).
+- Updated development dependencies in `requirements-dev.txt` (`black>=26.10.1`, `flake8>=7.4.1`, `mypy>=2.4.0`, `pre-commit>=4.7.0`).
+
 ## [0.3.3] - 2026-08-14
 
 ### Added
