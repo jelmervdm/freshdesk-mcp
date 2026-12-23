@@ -33,7 +33,14 @@ async def _wire_conformance_session():
                 unknown_res = await session.call_tool("__nonexistent_tool__", {})
                 route_res = await session.call_tool("route_tools", {"query": "list tickets"})
             tg.cancel_scope.cancel()
-    return init_res, tools_res.tools, resources_res.resources, prompts_res.prompts, unknown_res, route_res
+    return (
+        init_res,
+        tools_res.tools,
+        resources_res.resources,
+        prompts_res.prompts,
+        unknown_res,
+        route_res,
+    )
 
 
 @pytest.mark.asyncio
@@ -68,9 +75,9 @@ async def test_tool_schema_hygiene_and_token_budget():
 
     for item in serialized:
         name = item["name"]
-        assert item.get("description") and len(item["description"].strip()) >= 15, (
-            f"Tool '{name}' has missing or overly short description"
-        )
+        assert (
+            item.get("description") and len(item["description"].strip()) >= 15
+        ), f"Tool '{name}' has missing or overly short description"
         schema = item.get("inputSchema", {})
         assert schema.get("type") == "object", f"Tool '{name}' inputSchema must be object"
 
@@ -79,9 +86,9 @@ async def test_tool_schema_hygiene_and_token_budget():
         assert not leaked, f"Tool '{name}' leaked internal parameters: {sorted(leaked)}"
 
         for param_name, param_info in props.items():
-            assert param_info.get("description"), (
-                f"Tool '{name}' parameter '{param_name}' is missing a description"
-            )
+            assert param_info.get(
+                "description"
+            ), f"Tool '{name}' parameter '{param_name}' is missing a description"
 
         annotations = item.get("annotations")
         assert annotations, f"Tool '{name}' is missing ToolAnnotations"
