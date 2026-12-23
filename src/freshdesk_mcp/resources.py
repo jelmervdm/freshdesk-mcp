@@ -1,9 +1,9 @@
 import json
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from freshdesk_mcp import client
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register MCP resources."""
 
     @mcp.resource("freshdesk://ticket-fields")

@@ -1,15 +1,15 @@
 from typing import Annotated, Any, Optional, cast
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register contact management tools."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_contacts(
         page: Annotated[int, Field(description="Page number (1-indexed).")] = 1,
         per_page: Annotated[int, Field(description="Results per page (max 100).")] = 30,
@@ -34,7 +34,7 @@ def register(mcp: FastMCP) -> None:
                 list[dict], client._handle_response(await c.get("/contacts", params=params))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def get_contact(
         contact_id: Annotated[int, Field(description="The Freshdesk contact ID.")],
     ) -> dict:
@@ -49,7 +49,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.get(f"/contacts/{contact_id}")))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def create_contact(
         name: Annotated[str, Field(description="Full name of the contact.")],
         email: Annotated[str, Field(description="Email address of the contact.")],
@@ -83,7 +83,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.post("/contacts", json=payload)))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=True))
     async def update_contact(
         contact_id: Annotated[int, Field(description="The Freshdesk contact ID to update.")],
         name: Annotated[Optional[str], Field(description="Optional updated full name.")] = None,
@@ -130,7 +130,7 @@ def register(mcp: FastMCP) -> None:
                 dict, client._handle_response(await c.put(f"/contacts/{contact_id}", json=payload))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=True, idempotent_hint=True))
     async def delete_contact(
         contact_id: Annotated[int, Field(description="The Freshdesk contact ID to soft-delete.")],
     ) -> dict:
@@ -144,7 +144,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.delete(f"/contacts/{contact_id}")))
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def search_contacts(
         query: Annotated[
             str,

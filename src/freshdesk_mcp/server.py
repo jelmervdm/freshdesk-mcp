@@ -1,8 +1,9 @@
 import logging
 import os
-from typing import Any
+from typing import Any, Optional
 
-from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.mcpserver import Context, MCPServer
+from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import resources, prompts
 from freshdesk_mcp.router import get_router
@@ -23,7 +24,7 @@ logger = logging.getLogger(__name__)
 for _noisy in ("httpx", "httpcore"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
-mcp = FastMCP("freshdesk")
+mcp = MCPServer("freshdesk")
 
 # Register all domain-specific modules, resources, and prompts
 tickets.register(mcp)
@@ -95,7 +96,7 @@ def _tool_summary(tool: Any) -> str:
     return f"{tool.name}({sig}) — {desc}"
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def route_tools(query: str) -> str:
     """Find tools relevant to your task. Call this FIRST, then use call_routed_tool to invoke them.
 
@@ -148,8 +149,8 @@ def route_tools(query: str) -> str:
     return "\n".join(lines)
 
 
-@mcp.tool()
-async def call_routed_tool(name: str, arguments: str = "{}", ctx: Context = None) -> str:  # type: ignore[assignment]
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False))
+async def call_routed_tool(name: str, arguments: str = "{}", ctx: Optional[Context] = None) -> str:
     """Invoke a tool returned by route_tools.
 
     Args:
@@ -173,14 +174,17 @@ async def call_routed_tool(name: str, arguments: str = "{}", ctx: Context = None
     except _json.JSONDecodeError as e:
         return f"Invalid JSON arguments: {e}"
 
-    tm = mcp._tool_manager  # type: ignore[attr-defined]
-    result = await tm.call_tool(name, parsed, ctx)
+    result = await mcp.call_tool(name, parsed, context=ctx)
+    if hasattr(result, "content"):
+        texts = [c.text for c in result.content if hasattr(c, "text")]
+        if texts:
+            return "\n".join(texts)
 
     return str(result)
 
 
 def _install_routing_hooks() -> None:
-    """Patch FastMCP's tool manager so only the base tools are listed."""
+    """Patch MCPServer's tool manager so only the base tools are listed."""
     if not _is_routed_mode():
         logger.info("Tool routing disabled — all %d tools visible", len(mcp._tool_manager._tools))  # type: ignore[attr-defined]
         return

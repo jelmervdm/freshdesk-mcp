@@ -1,6 +1,6 @@
 from typing import Annotated, Any, Optional
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
@@ -8,11 +8,11 @@ from freshdesk_mcp import client
 VALID_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH"}
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register raw API access tools."""
 
     @mcp.tool(
-        annotations=ToolAnnotations(destructiveHint=True, readOnlyHint=False, idempotentHint=False)
+        annotations=ToolAnnotations(destructive_hint=True, read_only_hint=False, idempotent_hint=False)
     )
     async def raw_api_request(
         method: Annotated[

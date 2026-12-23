@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
-from mcp.server.fastmcp import Image
+from mcp.server.mcpserver import Image
 
 from freshdesk_mcp.server import mcp
 
@@ -125,7 +125,7 @@ async def test_image_attachment_returns_image(freshdesk_api, s3_download):
 
     assert isinstance(result, Image)
     assert result.data == PNG_BYTES
-    assert result.to_image_content().mimeType == "image/png"
+    assert result.to_image_content().mime_type == "image/png"
     # Signed URL: downloaded without Freshdesk auth.
     assert "auth" not in ctor.call_args.kwargs
     dl_client.get.assert_called_once_with("https://s3.example.com/screenshot.png?sig=abc")

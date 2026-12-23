@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-22
+
+### Changed
+- **Breaking (`mcp` 2.x SDK Migration)**: Migrated from `mcp.server.fastmcp.FastMCP` to `mcp.server.mcpserver.MCPServer` (and `Context`/`Image`) across `server.py`, `prompts.py`, `resources.py`, domain tool modules, and tests.
+- Updated `ToolAnnotations` across all tools to `mcp` 2.x snake_case keyword arguments (`read_only_hint`, `destructive_hint`, `idempotent_hint`) and annotated `route_tools` and `call_routed_tool`.
+- Updated `call_routed_tool`, `scripts/check_tdqs.py`, and server tests to use public `MCPServer` APIs (`list_tools`, `list_resources`, `list_prompts`, `call_tool`).
+- Bumped `mcp[cli]` dependency constraint to `>=2.0.0,<3.0.0` in `pyproject.toml` and `requirements.txt` and regenerated `uv.lock`.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

@@ -1,15 +1,15 @@
 from typing import Annotated, Any, Optional, cast
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register time tracking tools."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_time_entries(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
     ) -> list[dict]:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
                 client._handle_response(await c.get(f"/tickets/{ticket_id}/time_entries")),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def create_time_entry(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         time_spent: Annotated[
@@ -71,7 +71,7 @@ def register(mcp: FastMCP) -> None:
                 ),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=True))
     async def update_time_entry(
         time_entry_id: Annotated[int, Field(description="The time entry ID.")],
         time_spent: Annotated[
@@ -111,7 +111,7 @@ def register(mcp: FastMCP) -> None:
                 ),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=True, idempotent_hint=True))
     async def delete_time_entry(
         time_entry_id: Annotated[int, Field(description="The time entry ID to delete.")],
     ) -> dict:

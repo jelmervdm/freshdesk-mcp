@@ -1,15 +1,15 @@
 from typing import Annotated, cast
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register solution / knowledge base tools."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_solution_categories() -> list[dict]:
         """List knowledge base solution categories.
 
@@ -18,7 +18,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(list[dict], client._handle_response(await c.get("/solutions/categories")))
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_solution_folders(
         category_id: Annotated[int, Field(description="The category ID.")],
     ) -> list[dict]:
@@ -37,7 +37,7 @@ def register(mcp: FastMCP) -> None:
                 ),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_solution_articles(
         folder_id: Annotated[int, Field(description="The folder ID.")],
     ) -> list[dict]:
@@ -54,7 +54,7 @@ def register(mcp: FastMCP) -> None:
                 client._handle_response(await c.get(f"/solutions/folders/{folder_id}/articles")),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def get_solution_article(
         article_id: Annotated[int, Field(description="The solution article ID.")],
     ) -> dict:
@@ -70,7 +70,7 @@ def register(mcp: FastMCP) -> None:
                 dict, client._handle_response(await c.get(f"/solutions/articles/{article_id}"))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def search_solution_articles(
         query: Annotated[str, Field(description="The search term or keywords to query.")],
     ) -> list[dict]:

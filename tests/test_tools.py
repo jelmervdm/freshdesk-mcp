@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from freshdesk_mcp import client
 from freshdesk_mcp.server import mcp
 
-# Retrieve registered tool functions from FastMCP registry
+# Retrieve registered tool functions from MCPServer registry
 list_tickets = mcp._tool_manager._tools["list_tickets"].fn
 get_ticket = mcp._tool_manager._tools["get_ticket"].fn
 create_ticket = mcp._tool_manager._tools["create_ticket"].fn

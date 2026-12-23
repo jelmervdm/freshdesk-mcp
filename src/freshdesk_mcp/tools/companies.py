@@ -1,15 +1,15 @@
 from typing import Annotated, Any, Optional, cast
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register company management tools."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_companies(
         page: Annotated[int, Field(description="Page number (1-indexed).")] = 1,
         per_page: Annotated[int, Field(description="Results per page (max 100).")] = 30,
@@ -29,7 +29,7 @@ def register(mcp: FastMCP) -> None:
                 list[dict], client._handle_response(await c.get("/companies", params=params))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def get_company(
         company_id: Annotated[int, Field(description="The Freshdesk company ID.")],
     ) -> dict:
@@ -43,7 +43,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.get(f"/companies/{company_id}")))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def create_company(
         name: Annotated[str, Field(description="Name of the company (required).")],
         description: Annotated[
@@ -76,7 +76,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.post("/companies", json=payload)))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=True))
     async def update_company(
         company_id: Annotated[int, Field(description="The Freshdesk company ID to update.")],
         name: Annotated[Optional[str], Field(description="Optional updated company name.")] = None,
@@ -119,7 +119,7 @@ def register(mcp: FastMCP) -> None:
                 dict, client._handle_response(await c.put(f"/companies/{company_id}", json=payload))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=True, idempotent_hint=True))
     async def delete_company(
         company_id: Annotated[int, Field(description="The Freshdesk company ID to soft-delete.")],
     ) -> dict:
@@ -133,7 +133,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.delete(f"/companies/{company_id}")))
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def search_companies(
         query: Annotated[str, Field(description="Company search query string (e.g. 'name:Acme').")],
     ) -> list[dict]:

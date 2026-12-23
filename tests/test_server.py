@@ -30,18 +30,19 @@ def test_httpx_request_urls_not_logged():
 
 
 def test_mcp_server_loads():
-    """Verify that the FastMCP server instance loads with the correct name."""
+    """Verify that the MCPServer instance loads with the correct name."""
     from freshdesk_mcp.server import mcp
 
     assert mcp is not None
     assert mcp.name == "freshdesk"
 
 
-def test_all_tools_registered():
+async def test_all_tools_registered():
     """Verify that all standard tools are registered on the server."""
     from freshdesk_mcp.server import mcp
 
-    tools = mcp._tool_manager._tools
+    registered = await mcp.list_tools()
+    tools = {t.name: t for t in registered}
 
     standard_tool_names = [
         # Tickets
@@ -89,21 +90,27 @@ def test_all_tools_registered():
     for name in standard_tool_names:
         assert name in tools, f"Expected tool '{name}' to be registered on MCP server"
 
+    list_wire = tools["list_tickets"].annotations.model_dump(by_alias=True, exclude_none=True)
+    assert list_wire["readOnlyHint"] is True
 
-def test_resources_registered():
+    delete_wire = tools["delete_ticket"].annotations.model_dump(by_alias=True, exclude_none=True)
+    assert delete_wire["destructiveHint"] is True
+
+
+async def test_resources_registered():
     """Verify that MCP resources are registered."""
     from freshdesk_mcp.server import mcp
 
-    resources = mcp._resource_manager._resources
+    resources = {str(r.uri) for r in await mcp.list_resources()}
     assert "freshdesk://ticket-fields" in resources
     assert "freshdesk://agents" in resources
 
 
-def test_prompts_registered():
+async def test_prompts_registered():
     """Verify that MCP prompts are registered."""
     from freshdesk_mcp.server import mcp
 
-    prompts = mcp._prompt_manager._prompts
+    prompts = {p.name for p in await mcp.list_prompts()}
     assert "triage_ticket" in prompts
     assert "draft_reply" in prompts
 

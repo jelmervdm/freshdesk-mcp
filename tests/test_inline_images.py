@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
-from mcp.server.fastmcp import Image
+from mcp.server.mcpserver import Image
 
 from freshdesk_mcp.server import mcp
 from freshdesk_mcp.tools import tickets

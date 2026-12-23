@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP, Image
+from mcp.server.mcpserver import Image, MCPServer
 from mcp.types import ToolAnnotations
 
 from freshdesk_mcp import client
@@ -159,10 +159,10 @@ async def _download_capped(url: str, auth: Optional[tuple[str, str]] = None) -> 
             return _Download(resp.status_code, ctype, b"".join(chunks), location)
 
 
-def register(mcp: FastMCP) -> None:
+def register(mcp: MCPServer) -> None:
     """Register ticket management tools."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def list_tickets(
         page: Annotated[int, Field(description="Page number (1-indexed).")] = 1,
         per_page: Annotated[int, Field(description="Results per page (max 100).")] = 30,
@@ -214,7 +214,7 @@ def register(mcp: FastMCP) -> None:
             data = client._handle_response(await c.get("/tickets", params=params))
         return [client._simplify_ticket(t) for t in data]
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def get_ticket(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         include_conversations: Annotated[
@@ -244,7 +244,7 @@ def register(mcp: FastMCP) -> None:
         return ticket
 
     # structured_output=False: Image can't be expressed as a JSON output schema.
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True), structured_output=False)
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True), structured_output=False)
     async def get_ticket_attachment(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         attachment_id: Annotated[
@@ -317,7 +317,7 @@ def register(mcp: FastMCP) -> None:
             text = text[:MAX_ATTACHMENT_TEXT_CHARS] + "\n... [truncated]"
         return text
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True), structured_output=False)
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True), structured_output=False)
     async def get_ticket_inline_images(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         image_index: Annotated[
@@ -413,7 +413,7 @@ def register(mcp: FastMCP) -> None:
             f"{label} from {img['where']}: {len(dl.data):,} bytes, downloaded {method}.",
         ]
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def search_tickets(
         query: Annotated[
             str,
@@ -442,7 +442,7 @@ def register(mcp: FastMCP) -> None:
         results = data.get("results", data) if isinstance(data, dict) else data
         return [client._simplify_ticket(t) for t in results]
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def create_ticket(
         subject: Annotated[str, Field(description="Ticket subject line.")],
         description: Annotated[
@@ -514,7 +514,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.post("/tickets", json=payload)))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=True))
     async def update_ticket(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID to update.")],
         status: Annotated[
@@ -577,7 +577,7 @@ def register(mcp: FastMCP) -> None:
                 dict, client._handle_response(await c.put(f"/tickets/{ticket_id}", json=payload))
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=True, idempotent_hint=True))
     async def delete_ticket(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID to soft-delete.")],
     ) -> dict:
@@ -591,7 +591,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.delete(f"/tickets/{ticket_id}")))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=True))
     async def restore_ticket(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID to restore.")],
     ) -> dict:
@@ -605,7 +605,7 @@ def register(mcp: FastMCP) -> None:
         async with client._client() as c:
             return cast(dict, client._handle_response(await c.put(f"/tickets/{ticket_id}/restore")))
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def add_reply(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         body: Annotated[str, Field(description="Reply body content (HTML or plain text).")],
@@ -626,7 +626,7 @@ def register(mcp: FastMCP) -> None:
                 ),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(destructive_hint=False, idempotent_hint=False))
     async def add_private_note(
         ticket_id: Annotated[int, Field(description="The Freshdesk ticket ID.")],
         body: Annotated[str, Field(description="Note body content (HTML or plain text).")],
@@ -652,7 +652,7 @@ def register(mcp: FastMCP) -> None:
                 client._handle_response(await c.post(f"/tickets/{ticket_id}/notes", json=payload)),
             )
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     async def get_ticket_fields() -> list[dict]:
         """Fetch ticket form fields metadata including custom fields and dropdown choices.
 
