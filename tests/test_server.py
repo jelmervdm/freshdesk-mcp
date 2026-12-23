@@ -47,6 +47,8 @@ def test_all_tools_registered():
         # Tickets
         "list_tickets",
         "get_ticket",
+        "get_ticket_attachment",
+        "get_ticket_inline_images",
         "search_tickets",
         "create_ticket",
         "update_ticket",
